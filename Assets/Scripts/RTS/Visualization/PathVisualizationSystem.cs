@@ -19,9 +19,15 @@ namespace RTS.Visualization
         [SerializeField] private DestinationMarker invalidDestination;
         [SerializeField] private Color invalidColor = Color.red;
 
+        [Header("Update Settings")]
+        [SerializeField, Min(0.01f)]
+        private float queuedUpdateInterval = 0.1f;
+        
+        private readonly List<Vector3[]> queuedSegments = new();
         private readonly Dictionary<ControllableUnit, UnitPathView> pathViews = new();
         private NavMeshPath queuedNavMeshPath;
-        private NavMeshPath previewNavMeshPath;
+        
+        private float nextQueuedUpdateTime;
         
         private void OnEnable()
         {
@@ -39,7 +45,6 @@ namespace RTS.Visualization
         private void Awake()
         {
             queuedNavMeshPath = new NavMeshPath();
-            previewNavMeshPath = new NavMeshPath();
             
             invalidDestination.SetColor(invalidColor);
             invalidDestination.Hide();
@@ -48,7 +53,12 @@ namespace RTS.Visualization
         private void LateUpdate()
         {
             UpdateActivePaths();
-            UpdateQueuedPaths();
+            
+            if (Time.time >= nextQueuedUpdateTime)
+            {
+                UpdateQueuedPaths();
+                nextQueuedUpdateTime = Time.time + queuedUpdateInterval;
+            }
         }
 
         public void ShowPreview(Vector3 target, bool append)
@@ -57,7 +67,7 @@ namespace RTS.Visualization
             
             List<ControllableUnit> units = new(selectionManager.SelectedUnits);
 
-            if (!movementController.TryCalculateDestinations(units, target, append, out List<Vector3> destinations))
+            if (!movementController.TryCalculateDestinations(units, target, append, out List<FormationDestination> destinations))
             {
                 ShowInvalidDestination(target);
                 return;
@@ -65,18 +75,9 @@ namespace RTS.Visualization
 
             for (int i = 0; i < units.Count; i++)
             {
-                ControllableUnit unit = units[i];
-                UnitPathView pathView = pathViews[unit];
+                UnitPathView pathView = pathViews[units[i]];
 
-                if (movementController.TryCalculatePreviewPath(unit, destinations[i], append, previewNavMeshPath))
-                {
-                    pathView.ShowPreviewPath(previewNavMeshPath.corners);
-                }
-                else
-                {
-                    ShowInvalidDestination(target);
-                    return;
-                }
+                pathView.ShowPreviewPath(destinations[i].PathCorners);
             }
         }
 
@@ -99,6 +100,8 @@ namespace RTS.Visualization
         {
             RemoveDeselectedViews();
             AddSelectedViews();
+            
+            nextQueuedUpdateTime = 0f;
         }
 
         private void AddSelectedViews()
@@ -161,7 +164,7 @@ namespace RTS.Visualization
                 
                 pathView.ShowQueuedMarkers(waypoints);
                 
-                List<Vector3[]> segments = new List<Vector3[]>();
+                queuedSegments.Clear();
                 
                 if (!unit.Movement.TryGetActiveDestination(out Vector3 start))
                     start = waypoints[0];
@@ -170,13 +173,13 @@ namespace RTS.Visualization
                 {
                     if (unit.Movement.TryCalculatePath(start, destination, queuedNavMeshPath))
                     {
-                        segments.Add(queuedNavMeshPath.corners);
+                        queuedSegments.Add(queuedNavMeshPath.corners);
                     }   
                     
                     start = destination;
                 }
                 
-                pathView.ShowQueuedPath(segments.ToArray());
+                pathView.ShowQueuedPath(queuedSegments);
             }
         }
         

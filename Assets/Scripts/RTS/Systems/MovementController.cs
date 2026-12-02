@@ -31,7 +31,7 @@ namespace RTS.Systems
         {
             List<ControllableUnit> orderedUnits = new(units);
             
-            if (!TryCalculateDestinations(orderedUnits, destination, append, out List<Vector3> destinations))
+            if (!TryCalculateDestinations(orderedUnits, destination, append, out List<FormationDestination> destinations))
                 return false;
             
             for (int i = 0; i < orderedUnits.Count; i++)
@@ -39,18 +39,18 @@ namespace RTS.Systems
                 UnitMovement movement = orderedUnits[i].Movement;
 
                 if (append)
-                    movement.AddWaypoint(destinations[i]);
+                    movement.AddWaypoint(destinations[i].Position);
                 else
-                    movement.SendTo(destinations[i]);
+                    movement.SendTo(destinations[i].Position);
             }
             
             return true;
         }
         
         public bool TryCalculateDestinations(IReadOnlyList<ControllableUnit> units,
-            Vector3 target, bool append, out List<Vector3> destinations)
+            Vector3 target, bool append, out List<FormationDestination> destinations)
         {
-            destinations = new List<Vector3>(units.Count);
+            destinations = new List<FormationDestination>(units.Count);
             
             if (units.Count == 0)
                 return false;
@@ -63,18 +63,18 @@ namespace RTS.Systems
             List<Vector3> formationPositions = FormationCalculator.CalculatePositions(center.Value,
                 units.Count, formationSpacing);
 
-            Vector3?[] assignedPositions = new Vector3?[units.Count];
+            FormationDestination?[] assignedPositions = new FormationDestination?[units.Count];
             List<Vector3> occupiedPositions = new List<Vector3>();
 
             for (int i = 0; i < units.Count; i++)
             {
-                Vector3? position = TryGetFormationPosition(formationPositions[i], units[i], occupiedPositions, append);
+                FormationDestination? destination = TryGetFormationPosition(formationPositions[i], units[i], occupiedPositions, append);
 
-                if (!position.HasValue)
+                if (!destination.HasValue)
                     continue;
 
-                assignedPositions[i] = position.Value;
-                occupiedPositions.Add(position.Value);
+                assignedPositions[i] = destination.Value;
+                occupiedPositions.Add(destination.Value.Position);
             }
             
             for (int i = 0; i < units.Count; i++) 
@@ -82,28 +82,19 @@ namespace RTS.Systems
                 if (assignedPositions[i].HasValue)
                     continue;
 
-                Vector3? position = FindAlternativePosition(formationPositions[i], units[i], occupiedPositions, append);
+                FormationDestination? destination = FindAlternativePosition(formationPositions[i], units[i], occupiedPositions, append);
                 
-                if (!position.HasValue)
+                if (!destination.HasValue)
                     return false;
                 
-                assignedPositions[i] = position.Value;
-                occupiedPositions.Add(position.Value);
+                assignedPositions[i] = destination.Value;
+                occupiedPositions.Add(destination.Value.Position);
             }
             
-            foreach (Vector3? position in assignedPositions)
-                destinations.Add(position.Value);
+            foreach (FormationDestination? destination in assignedPositions)
+                destinations.Add(destination.Value);
             
             return true;
-        }
-        
-        public bool TryCalculatePreviewPath(ControllableUnit unit, Vector3 target, bool append, NavMeshPath previewPath)
-        {
-            UnitMovement movement = unit.Movement;
-            
-            return append 
-                ? movement.TryCalculatePath(movement.GetLastPlannedPosition(), target, previewPath)
-                : movement.TryCalculatePath(target, previewPath);
         }
         
         private Vector3? GetValidNavMeshPoint(Vector3 rawPoint)
@@ -128,7 +119,7 @@ namespace RTS.Systems
             return true;
         }
 
-        private Vector3? TryGetFormationPosition(Vector3 candidate, ControllableUnit unit,
+        private FormationDestination? TryGetFormationPosition(Vector3 candidate, ControllableUnit unit,
             IReadOnlyList<Vector3> occupiedPositions, bool append)
         {
             Vector3? position = GetValidNavMeshPoint(candidate);
@@ -147,18 +138,15 @@ namespace RTS.Systems
             if (!pathValid)
                 return null;
             
-            return position;
+            return new FormationDestination(position.Value, path.corners);
         }
         
-        private Vector3? FindAlternativePosition(Vector3 desiredPosition, ControllableUnit unit, List<Vector3> occupiedPositions,
+        private FormationDestination? FindAlternativePosition(Vector3 desiredPosition, ControllableUnit unit, List<Vector3> occupiedPositions,
             bool append)
         {
-            Vector3? position = TryGetFormationPosition(desiredPosition, unit, occupiedPositions, append);
-            
-            if (position.HasValue)
-                return position;
+            FormationDestination? position;
 
-            for (float radius = adaptationStep; radius < adaptationRadius; radius += adaptationStep)
+            for (float radius = adaptationStep; radius <= adaptationRadius; radius += adaptationStep)
             {
                 int stepsOnRadius = Mathf.CeilToInt(2 * Mathf.PI * radius / adaptationStep);
 
