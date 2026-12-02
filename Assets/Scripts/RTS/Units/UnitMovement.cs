@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -81,6 +82,21 @@ namespace RTS.Units
                    path.status == NavMeshPathStatus.PathComplete;
         }
 
+        public bool TryCalculatePath(Vector3 start, Vector3 destination, NavMeshPath path)
+        {
+            NavMeshQueryFilter filter = new NavMeshQueryFilter
+            {
+                agentTypeID = agent.agentTypeID,
+                areaMask = agent.areaMask
+            };
+
+            for (int i = 0; i < 32; i++)
+                filter.SetAreaCost(i, agent.GetAreaCost(i));
+
+            return NavMesh.CalculatePath(start, destination, filter, path) &&
+                   path.status == NavMeshPathStatus.PathComplete;
+        }
+
         private bool TryMoveTo(Vector3 destination)
         {
             hasDestination = agent.SetDestination(destination);
@@ -92,6 +108,29 @@ namespace RTS.Units
             }
             
             return hasDestination;
+        }
+
+        public Vector3 GetLastPlannedPosition()
+        {
+            if (waypoints.Count > 0)
+                return waypoints.Last();
+            
+            if (hasDestination)
+                return agent.destination;
+            
+            return agent.nextPosition;
+        }
+
+        public bool TryGetActivePath(out Vector3[] points)
+        {
+            points = null;
+            
+            if (!hasDestination || agent.pathPending || !agent.hasPath)
+                return false;
+
+            points = agent.path.corners;
+            
+            return true;
         }
         
         private void MoveToNextWaypoint()
