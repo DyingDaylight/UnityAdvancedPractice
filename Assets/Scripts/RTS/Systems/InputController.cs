@@ -1,9 +1,7 @@
 using System.Collections.Generic;
-using System.Linq;
 using RTS.Units;
 using RTS.Visualization;
 using UnityEngine;
-using UnityEngine.AI;
 using UnityEngine.InputSystem;
 
 namespace RTS.Systems
@@ -16,7 +14,7 @@ namespace RTS.Systems
         [SerializeField] private SelectionBox selectionBox;
         [SerializeField] private SelectionManager selectionManager;
         [SerializeField] private MovementController movementController;
-        [SerializeField] private PathVisualizer pathVisualizer;
+        [SerializeField] private PathVisualizationSystem pathVisualizationSystem;
         
         [Header("Settings")]
         [SerializeField, Min(0f)] private float dragThreshold = 10f;
@@ -26,7 +24,6 @@ namespace RTS.Systems
         private bool isSelecting;
         private bool isDragging;
         
-        private NavMeshPath previewPath;
         
         private void OnEnable()
         {
@@ -40,8 +37,6 @@ namespace RTS.Systems
         
         private void Start()
         {
-            previewPath = new NavMeshPath();
-            
             selectionBox.Hide();
         }
 
@@ -87,7 +82,7 @@ namespace RTS.Systems
             isSelecting = true;
             isDragging = false;
             
-            pathVisualizer.Clear();
+            pathVisualizationSystem.ClearPreview();
         }
 
         private void UpdateSelection()
@@ -129,24 +124,17 @@ namespace RTS.Systems
         {
             if (selectionManager.SelectedUnits.Count == 0)
             {
-                pathVisualizer.Clear();
+                pathVisualizationSystem.ClearPreview();
                 return;
             }
         
             if (!TryGetGroundPoint(out Vector3 target))
             {
-                pathVisualizer.Clear();
+                pathVisualizationSystem.ClearPreview();
                 return;
             }
             
-            ControllableUnit unit = selectionManager.SelectedUnits.First();
-            
-            bool success = movementController.TryCalculatePreviewPath(unit, target, previewPath);
-
-            if (success)
-                pathVisualizer.ShowPath(previewPath.corners);
-            else
-                pathVisualizer.Clear();
+            pathVisualizationSystem.ShowPreview(target, IsShiftPressed());
         }
         
         private void SelectUnit()
@@ -177,7 +165,7 @@ namespace RTS.Systems
 
         private void HandleSelectionChanged()
         {
-            pathVisualizer.Clear();
+            pathVisualizationSystem.ClearPreview();
         }
 
         private void IssueMovementCommand()

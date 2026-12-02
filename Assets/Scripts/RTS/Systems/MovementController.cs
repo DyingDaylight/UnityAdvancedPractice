@@ -97,14 +97,13 @@ namespace RTS.Systems
             return true;
         }
         
-        public bool TryCalculatePreviewPath(ControllableUnit unit, Vector3 target, NavMeshPath previewPath)
+        public bool TryCalculatePreviewPath(ControllableUnit unit, Vector3 target, bool append, NavMeshPath previewPath)
         {
-            Vector3? validPosition = GetValidNavMeshPoint(target);
+            UnitMovement movement = unit.Movement;
             
-            if (!validPosition.HasValue)
-                return false;
-            
-            return unit.Movement.TryCalculatePath(validPosition.Value, previewPath);
+            return append 
+                ? movement.TryCalculatePath(movement.GetLastPlannedPosition(), target, previewPath)
+                : movement.TryCalculatePath(target, previewPath);
         }
         
         private Vector3? GetValidNavMeshPoint(Vector3 rawPoint)

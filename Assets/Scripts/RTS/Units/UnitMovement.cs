@@ -132,6 +132,17 @@ namespace RTS.Units
             
             return true;
         }
+
+        public bool TryGetActiveDestination(out Vector3 destination)
+        {
+            destination = agent.destination;
+            return hasDestination && !replaceDestinationAfterJump;
+        }
+
+        public Vector3[] GetQueuedWaypoints()
+        {
+            return waypoints.ToArray();
+        }
         
         private void MoveToNextWaypoint()
         {
