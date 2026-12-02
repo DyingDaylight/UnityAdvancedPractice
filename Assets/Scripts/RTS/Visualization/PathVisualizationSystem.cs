@@ -22,12 +22,16 @@ namespace RTS.Visualization
         [Header("Update Settings")]
         [SerializeField, Min(0.01f)]
         private float queuedUpdateInterval = 0.1f;
+        [SerializeField, Min(0.01f)]
+        private float previewUpdateInterval = 0.05f;
         
         private readonly List<Vector3[]> queuedSegments = new();
         private readonly Dictionary<ControllableUnit, UnitPathView> pathViews = new();
         private NavMeshPath queuedNavMeshPath;
         
         private float nextQueuedUpdateTime;
+        private float nextPreviewUpdateTime;
+        private bool lastPreviewAppend;
         
         private void OnEnable()
         {
@@ -63,6 +67,12 @@ namespace RTS.Visualization
 
         public void ShowPreview(Vector3 target, bool append)
         {
+            if (Time.time < nextPreviewUpdateTime && append == lastPreviewAppend)
+                return;
+            
+            nextPreviewUpdateTime = Time.time + previewUpdateInterval;
+            lastPreviewAppend = append;
+            
             invalidDestination.Hide();
             
             List<ControllableUnit> units = new(selectionManager.SelectedUnits);
@@ -83,6 +93,7 @@ namespace RTS.Visualization
 
         public void ClearPreview()
         {
+            nextPreviewUpdateTime = 0f;
             invalidDestination.Hide();
             
             foreach (UnitPathView pathView in pathViews.Values)
@@ -93,6 +104,7 @@ namespace RTS.Visualization
         {
             ClearPreview();
 
+            nextPreviewUpdateTime = Time.time + previewUpdateInterval;
             invalidDestination.Show(target);
         }
 
@@ -102,6 +114,7 @@ namespace RTS.Visualization
             AddSelectedViews();
             
             nextQueuedUpdateTime = 0f;
+            nextPreviewUpdateTime = 0f;
         }
 
         private void AddSelectedViews()

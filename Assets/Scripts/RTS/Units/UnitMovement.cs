@@ -14,17 +14,29 @@ namespace RTS.Units
         [SerializeField, Min(0f)] private float jumpHeight = 1.5f;
         [SerializeField, Min(0.01f)] private float jumpDuration = 0.6f;
     
+        [Header("Stuck Detection")]
+        [SerializeField, Min(0.1f)]
+        private float stuckTimeout = 2f;
+
+        [SerializeField, Min(0.01f)]
+        private float minProgressDistance = 0.1f;
+        
         private readonly Queue<Vector3> waypoints = new();
 
         private bool hasDestination;
 
         private bool isJumping;
         private bool replaceDestinationAfterJump;
+        
+        private float stuckTimer;
+        private Vector3 lastProgressPosition;
+        private int recoveryAttempts;
 
 
         private void Start()
         {
             agent.autoTraverseOffMeshLink = false;
+            agent.avoidancePriority = Random.Range(30, 71);
         }
 
         private void Update()
@@ -48,7 +60,12 @@ namespace RTS.Units
             }
 
             if (HasReachedDestination())
+            {
                 HandleDestinationReached();
+                return;
+            }
+
+            CheckStuck();
         }
 
         public void SendTo(Vector3 desiredPosition)
@@ -99,6 +116,8 @@ namespace RTS.Units
 
         private bool TryMoveTo(Vector3 destination)
         {
+            ResetStuckDetection();
+            
             hasDestination = agent.SetDestination(destination);
 
             if (!hasDestination)
@@ -234,6 +253,56 @@ namespace RTS.Units
 
             agent.ResetPath();
             MoveToNextWaypoint();
+        }
+
+        private void CheckStuck()
+        {
+            float distance = Vector3.Distance(transform.position, lastProgressPosition);
+
+            if (distance >= minProgressDistance)
+            {
+                lastProgressPosition = transform.position;
+                stuckTimer = 0f;
+                return;
+            }
+            
+            stuckTimer += Time.deltaTime;
+
+            if (stuckTimer >= stuckTimeout)
+                HandleStuck();
+        }
+
+        private void HandleStuck()
+        {
+            stuckTimer = 0f;
+            lastProgressPosition = transform.position;
+
+            recoveryAttempts++;
+
+            switch (recoveryAttempts) 
+            {
+                case 1:
+                    Debug.LogWarning($"{name}: Recalculating path.");
+                    agent.SetDestination(agent.destination);
+                    break;
+                case 2:
+                    Debug.LogWarning($"{name}: Changing avoidance priority.");
+                    agent.avoidancePriority = Random.Range(0, 100);
+                    agent.SetDestination(agent.destination);
+                    break;
+                case 3:
+                    Debug.LogWarning($"{name}: Stuck. Skipping destination.");
+                    agent.ResetPath();
+                    MoveToNextWaypoint();
+                    break;
+            }
+        }
+        
+        private void ResetStuckDetection()
+        {
+            stuckTimer = 0f;
+            recoveryAttempts = 0;
+            lastProgressPosition = transform.position;
         }
     }
 }
