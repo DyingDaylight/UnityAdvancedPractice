@@ -9,9 +9,9 @@ namespace RTS.Systems
     {
         [SerializeField] private UnitRegistry unitRegistry;
     
-        private readonly HashSet<ControllableUnit> selectedUnits = new();
+        private readonly HashSet<Unit> selectedUnits = new();
     
-        public IReadOnlyCollection<ControllableUnit> SelectedUnits => selectedUnits;
+        public IReadOnlyCollection<Unit> SelectedUnits => selectedUnits;
     
         public event Action SelectionChanged;
 
@@ -25,7 +25,7 @@ namespace RTS.Systems
             unitRegistry.UnitUnregistered -= HandleUnitUnregistered;
         }
     
-        public void ToggleSelection(ControllableUnit unit)
+        public void ToggleSelection(Unit unit)
         {
             bool changed;
 
@@ -38,11 +38,11 @@ namespace RTS.Systems
                 SelectionChanged?.Invoke();
         }
     
-        public void AddToSelection(IEnumerable<ControllableUnit> units)
+        public void AddToSelection(IEnumerable<Unit> units)
         {
             bool changed = false;
 
-            foreach (ControllableUnit unit in units)
+            foreach (Unit unit in units)
             {
                 if (SelectUnit(unit))
                     changed = true;
@@ -57,7 +57,7 @@ namespace RTS.Systems
             if (selectedUnits.Count == 0)
                 return;
 
-            foreach (ControllableUnit unit in selectedUnits)
+            foreach (Unit unit in selectedUnits)
             {
                 if (unit != null)
                     unit.SetSelected(false);
@@ -68,17 +68,17 @@ namespace RTS.Systems
             SelectionChanged?.Invoke();
         }
     
-        public void ReplaceSelection(ControllableUnit unit)
+        public void ReplaceSelection(Unit unit)
         {
             ReplaceSelection(new[] { unit });
         }
     
-        public void ReplaceSelection(IEnumerable<ControllableUnit> units)
+        public void ReplaceSelection(IEnumerable<Unit> units)
         {
-            HashSet<ControllableUnit> newSelection = new(units);
-            List<ControllableUnit> unitsToDeselect = new();
+            HashSet<Unit> newSelection = new(units);
+            List<Unit> unitsToDeselect = new();
 
-            foreach (ControllableUnit unit in selectedUnits)
+            foreach (Unit unit in selectedUnits)
             {
                 if (!newSelection.Contains(unit))
                     unitsToDeselect.Add(unit);
@@ -86,13 +86,13 @@ namespace RTS.Systems
 
             bool changed = false;
 
-            foreach (ControllableUnit unit in unitsToDeselect)
+            foreach (Unit unit in unitsToDeselect)
             {
                 if (DeselectUnit(unit))
                     changed = true;
             }
 
-            foreach (ControllableUnit unit in newSelection)
+            foreach (Unit unit in newSelection)
             {
                 if (SelectUnit(unit))
                     changed = true;
@@ -102,19 +102,19 @@ namespace RTS.Systems
                 SelectionChanged?.Invoke();
         }
     
-        private bool IsSelected(ControllableUnit unit)
+        private bool IsSelected(Unit unit)
         {
             return selectedUnits.Contains(unit);
         }
     
-        private void HandleUnitUnregistered(ControllableUnit unit)
+        private void HandleUnitUnregistered(Unit unit)
         {
             RemoveFromSelection(unit);
         }
 
-        private bool SelectUnit(ControllableUnit unit)
+        private bool SelectUnit(Unit unit)
         {
-            if (unit == null)
+            if (unit == null || !CanSelect(unit))
                 return false;
         
             if (!unitRegistry.IsRegistered(unit))
@@ -130,7 +130,7 @@ namespace RTS.Systems
             return true;
         }
 
-        private bool DeselectUnit(ControllableUnit unit)
+        private bool DeselectUnit(Unit unit)
         {
             if (unit == null)
                 return false;
@@ -145,10 +145,18 @@ namespace RTS.Systems
             return true;
         }
     
-        private void RemoveFromSelection(ControllableUnit unit)
+        private void RemoveFromSelection(Unit unit)
         {
             if (DeselectUnit(unit))
                 SelectionChanged?.Invoke();
+        }
+        
+        private bool CanSelect(Unit unit)
+        {
+            return unit != null
+                   && unit.Team == Team.Player
+                   && unitRegistry.IsRegistered(unit) 
+                   && unit.Health.IsAlive;
         }
     }
 }

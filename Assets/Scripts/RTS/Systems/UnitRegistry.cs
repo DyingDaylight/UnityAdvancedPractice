@@ -7,27 +7,27 @@ namespace RTS.Systems
 {
     public class UnitRegistry : MonoBehaviour
     {
-        [SerializeField] private List<ControllableUnit> initialUnits = new();
+        [SerializeField] private List<Unit> initialUnits = new();
     
-        private readonly HashSet<ControllableUnit> units = new();
+        private readonly HashSet<Unit> units = new();
 
-        public IReadOnlyCollection<ControllableUnit> Units => units;
+        public IReadOnlyCollection<Unit> Units => units;
     
-        public event Action<ControllableUnit> UnitRegistered;
-        public event Action<ControllableUnit> UnitUnregistered;
+        public event Action<Unit> UnitRegistered;
+        public event Action<Unit> UnitUnregistered;
 
         private void Awake()
         {
-            foreach (ControllableUnit unit in initialUnits)
+            foreach (Unit unit in initialUnits)
                 Register(unit);
         }
     
-        public bool IsRegistered(ControllableUnit unit)
+        public bool IsRegistered(Unit unit)
         {
             return units.Contains(unit);
         }
 
-        public void Register(ControllableUnit unit)
+        public void Register(Unit unit)
         {
             if (unit == null)
                 return;
@@ -40,7 +40,7 @@ namespace RTS.Systems
             UnitRegistered?.Invoke(unit);
         }
 
-        public void Unregister(ControllableUnit unit)
+        public void Unregister(Unit unit)
         {
             bool wasRemoved = units.Remove(unit);
         

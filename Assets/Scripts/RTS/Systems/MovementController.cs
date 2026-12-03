@@ -26,10 +26,10 @@ namespace RTS.Systems
             path = new NavMeshPath();
         }
 
-        public bool TryMoveUnits(IReadOnlyCollection<ControllableUnit> units,
+        public bool TryMoveUnits(IReadOnlyCollection<Unit> units,
             Vector3 destination, bool append)
         {
-            List<ControllableUnit> orderedUnits = new(units);
+            List<Unit> orderedUnits = new(units);
             
             if (!TryCalculateDestinations(orderedUnits, destination, append, out List<FormationDestination> destinations))
                 return false;
@@ -47,7 +47,7 @@ namespace RTS.Systems
             return true;
         }
         
-        public bool TryCalculateDestinations(IReadOnlyList<ControllableUnit> units,
+        public bool TryCalculateDestinations(IReadOnlyList<Unit> units,
             Vector3 target, bool append, out List<FormationDestination> destinations)
         {
             destinations = new List<FormationDestination>(units.Count);
@@ -119,7 +119,7 @@ namespace RTS.Systems
             return true;
         }
 
-        private FormationDestination? TryGetFormationPosition(Vector3 candidate, ControllableUnit unit,
+        private FormationDestination? TryGetFormationPosition(Vector3 candidate, Unit unit,
             IReadOnlyList<Vector3> occupiedPositions, bool append)
         {
             Vector3? position = GetValidNavMeshPoint(candidate);
@@ -141,7 +141,7 @@ namespace RTS.Systems
             return new FormationDestination(position.Value, path.corners);
         }
         
-        private FormationDestination? FindAlternativePosition(Vector3 desiredPosition, ControllableUnit unit, List<Vector3> occupiedPositions,
+        private FormationDestination? FindAlternativePosition(Vector3 desiredPosition, Unit unit, List<Vector3> occupiedPositions,
             bool append)
         {
             FormationDestination? position;

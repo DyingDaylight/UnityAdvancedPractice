@@ -139,7 +139,7 @@ namespace RTS.Systems
         
         private void SelectUnit()
         {
-            if (!TryGetUnitUnderCursor(out ControllableUnit unit))
+            if (!TryGetUnitUnderCursor(out Unit unit))
             {
                 selectionManager.ClearSelection();
                 return;
@@ -155,7 +155,7 @@ namespace RTS.Systems
         {
             Rect selectionRect = CalculateSelectionRect();
             
-            List<ControllableUnit> unitsInBox = GetUnitsInRect(selectionRect);
+            List<Unit> unitsInBox = GetUnitsInRect(selectionRect);
             
             if (IsShiftPressed())
                 selectionManager.AddToSelection(unitsInBox);
@@ -210,7 +210,7 @@ namespace RTS.Systems
             return false;
         }
         
-        private bool TryGetUnitUnderCursor(out ControllableUnit unit)
+        private bool TryGetUnitUnderCursor(out Unit unit)
         {
             Ray ray = GetMouseRay();
 
@@ -232,11 +232,11 @@ namespace RTS.Systems
             return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
         
-        private List<ControllableUnit> GetUnitsInRect(Rect selectionRect)
+        private List<Unit> GetUnitsInRect(Rect selectionRect)
         {
-            List<ControllableUnit> unitsInRect = new();
+            List<Unit> unitsInRect = new();
             
-            foreach (ControllableUnit unit in unitRegistry.Units)
+            foreach (Unit unit in unitRegistry.Units)
             {
                 Vector3 screenPosition = inputCamera.WorldToScreenPoint(unit.transform.position);
                 

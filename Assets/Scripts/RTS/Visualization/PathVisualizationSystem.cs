@@ -26,7 +26,7 @@ namespace RTS.Visualization
         private float previewUpdateInterval = 0.05f;
         
         private readonly List<Vector3[]> queuedSegments = new();
-        private readonly Dictionary<ControllableUnit, UnitPathView> pathViews = new();
+        private readonly Dictionary<Unit, UnitPathView> pathViews = new();
         private NavMeshPath queuedNavMeshPath;
         
         private float nextQueuedUpdateTime;
@@ -75,7 +75,7 @@ namespace RTS.Visualization
             
             invalidDestination.Hide();
             
-            List<ControllableUnit> units = new(selectionManager.SelectedUnits);
+            List<Unit> units = new(selectionManager.SelectedUnits);
 
             if (!movementController.TryCalculateDestinations(units, target, append, out List<FormationDestination> destinations))
             {
@@ -119,7 +119,7 @@ namespace RTS.Visualization
 
         private void AddSelectedViews()
         {
-            foreach (ControllableUnit unit in selectionManager.SelectedUnits)
+            foreach (Unit unit in selectionManager.SelectedUnits)
             {
                 if (pathViews.ContainsKey(unit))
                     continue;
@@ -131,15 +131,15 @@ namespace RTS.Visualization
 
         private void RemoveDeselectedViews()
         {
-            List<ControllableUnit> unitsToRemove = new List<ControllableUnit>();
+            List<Unit> unitsToRemove = new List<Unit>();
 
-            foreach (ControllableUnit unit in pathViews.Keys)
+            foreach (Unit unit in pathViews.Keys)
             {
                 if (!selectionManager.SelectedUnits.Contains(unit))
                     unitsToRemove.Add(unit);
             }
 
-            foreach (ControllableUnit unit in unitsToRemove)
+            foreach (Unit unit in unitsToRemove)
             {
                 Destroy(pathViews[unit].gameObject);
                 pathViews.Remove(unit);
@@ -150,7 +150,7 @@ namespace RTS.Visualization
         {
             foreach (var pair in pathViews)
             {
-                ControllableUnit unit = pair.Key;
+                Unit unit = pair.Key;
                 UnitPathView pathView = pair.Value;
                 
                 if (unit.Movement.TryGetActivePath(out Vector3[] points))
@@ -164,7 +164,7 @@ namespace RTS.Visualization
         {
             foreach (var pair in pathViews)
             {
-                ControllableUnit unit = pair.Key;
+                Unit unit = pair.Key;
                 UnitPathView pathView = pair.Value;
 
                 Vector3[] waypoints = unit.Movement.GetQueuedWaypoints();
