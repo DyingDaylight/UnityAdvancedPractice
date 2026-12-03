@@ -32,6 +32,7 @@ namespace RTS.Units
         private Vector3 lastProgressPosition;
         private int recoveryAttempts;
 
+        public bool HasMoveOrder => hasDestination || isJumping;
 
         private void Start()
         {
