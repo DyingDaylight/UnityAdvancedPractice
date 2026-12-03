@@ -25,6 +25,7 @@ namespace RTS.Units
 
         private bool hasDestination;
 
+        private Coroutine jumpCoroutine;
         private bool isJumping;
         private bool replaceDestinationAfterJump;
         
@@ -47,7 +48,7 @@ namespace RTS.Units
 
             if (ShouldStartJump())
             {
-                StartCoroutine(Jump());
+                jumpCoroutine = StartCoroutine(Jump());
                 return;
             }
             
@@ -71,6 +72,9 @@ namespace RTS.Units
 
         public void SendTo(Vector3 desiredPosition)
         {
+            if (!isActiveAndEnabled)
+                return;
+            
             waypoints.Clear();
 
             if (isJumping)
@@ -85,6 +89,9 @@ namespace RTS.Units
 
         public void AddWaypoint(Vector3 desiredPosition)
         {
+            if (!isActiveAndEnabled)
+                return;
+            
             if (hasDestination || isJumping)
             {
                 waypoints.Enqueue(desiredPosition);
@@ -113,6 +120,29 @@ namespace RTS.Units
 
             return NavMesh.CalculatePath(start, destination, filter, path) &&
                    path.status == NavMeshPathStatus.PathComplete;
+        }
+
+        public void Stop()
+        {
+            if (jumpCoroutine != null)
+            {
+                StopCoroutine(jumpCoroutine);
+                jumpCoroutine = null;
+            }
+            
+            waypoints.Clear();
+            
+            hasDestination = false;
+            isJumping = false;
+            replaceDestinationAfterJump = false;
+
+            if (agent.isActiveAndEnabled && agent.isOnNavMesh)
+            {
+                agent.ResetPath();
+                agent.isStopped = true;
+            }
+            
+            enabled = false;
         }
 
         private bool TryMoveTo(Vector3 destination)
@@ -234,6 +264,7 @@ namespace RTS.Units
             agent.CompleteOffMeshLink();
             
             isJumping = false;
+            jumpCoroutine = null;
 
             ApplyDeferredDestination();
         }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using RTS.Events;
 using RTS.Units;
 using UnityEngine;
 
@@ -13,8 +14,20 @@ namespace RTS.Systems
 
         public IReadOnlyCollection<Unit> Units => units;
     
+        // C# event: notifies systems when a unit enters the registry.
         public event Action<Unit> UnitRegistered;
+        // C# event: notifies systems when a unit leaves the registry.
         public event Action<Unit> UnitUnregistered;
+
+        private void OnEnable()
+        {
+            UnitEvents.OnUnitDied += HandleUnitDied;
+        }
+
+        private void OnDisable()
+        {
+            UnitEvents.OnUnitDied -= HandleUnitDied;
+        }
 
         private void Awake()
         {
@@ -48,6 +61,11 @@ namespace RTS.Systems
                 return;
         
             UnitUnregistered?.Invoke(unit);
+        }
+
+        private void HandleUnitDied(Unit unit)
+        {
+            Unregister(unit);
         }
     }
 }
