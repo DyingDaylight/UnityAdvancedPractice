@@ -330,9 +330,9 @@ MonoBehaviour:
   attackDamage: 10
   attackRange: 2.5
   attackRate: 1
-  unitLayer:
+  targetLayers:
     serializedVersion: 2
-    m_Bits: 128
+    m_Bits: 384
   unit: {fileID: 1113308474599953801}
 --- !u!114 &5699582027414859315
 MonoBehaviour:

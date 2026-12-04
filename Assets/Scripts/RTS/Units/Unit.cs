@@ -3,7 +3,7 @@ using UnityEngine;
 namespace RTS.Units
 {
     [RequireComponent(typeof(UnitMovement)), RequireComponent(typeof(Health))]
-    public class Unit : MonoBehaviour
+    public class Unit : MonoBehaviour, ITeamMember
     {
         [SerializeField] private Team team;
         [SerializeField] private Health health;

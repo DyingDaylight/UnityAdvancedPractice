@@ -1,7 +1,8 @@
 using System;
+using RTS.Units;
 using UnityEngine;
 
-public class Health : MonoBehaviour
+public class Health : MonoBehaviour, IDamageable
 {
     [SerializeField, Min(1)] private int maxHealth = 100;
     
