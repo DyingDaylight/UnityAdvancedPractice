@@ -26,19 +26,21 @@ public class Health : MonoBehaviour, IDamageable
         currentHealth = maxHealth;    
     }
 
-    public void TakeDamage(int damage)
+    public int TakeDamage(int damage)
     {
+        int actualDamage = 0;
+        
         if (!IsAlive)
-            return;
+            return actualDamage;
         
         if (damage <= 0)
-            return;
+            return actualDamage;
         
         int newHealth = Mathf.Clamp(currentHealth - damage, 0, maxHealth);
 
         if (newHealth != currentHealth)
         {
-            int actualDamage = currentHealth - newHealth;
+            actualDamage = currentHealth - newHealth;
             currentHealth = newHealth;
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
             OnDamaged?.Invoke(actualDamage);
@@ -46,5 +48,7 @@ public class Health : MonoBehaviour, IDamageable
         
         if (!IsAlive)
             OnDied?.Invoke();
+
+        return actualDamage;
     }
 }

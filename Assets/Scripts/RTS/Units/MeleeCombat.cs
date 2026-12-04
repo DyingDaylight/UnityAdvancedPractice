@@ -1,4 +1,5 @@
 using System;
+using RTS.Events;
 using RTS.Units;
 using UnityEngine;
 
@@ -27,10 +28,19 @@ public class MeleeCombat : MonoBehaviour
 
         if (!target.HasValue)
             return;
+
+        string attackerName = unit.name;
+        string targetName = target.Value.Name;
         
         FaceTarget(target.Value.Transform);
-        target.Value.Damageable.TakeDamage(attackDamage);
+        int damage = target.Value.Damageable.TakeDamage(attackDamage);
         nextAttackTime = Time.time + 1f / attackRate;
+
+        if (damage > 0)
+        {
+            bool isFatal = !target.Value.Damageable.IsAlive;
+            CombatEvents.RaiseDamageDealt(new CombatEventData(attackerName, targetName, damage, isFatal));
+        }
         
         OnAttack?.Invoke();
     }
@@ -56,7 +66,7 @@ public class MeleeCombat : MonoBehaviour
             if (distance < minDistance)
             {
                 minDistance = distance;
-                closestTarget = new CombatTarget(damageable, collider.transform);
+                closestTarget = new CombatTarget(collider.gameObject.name, damageable, collider.transform);
             }
         }
 

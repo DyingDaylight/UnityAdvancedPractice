@@ -3,6 +3,6 @@
     public interface IDamageable
     {
         bool IsAlive { get; }
-        void TakeDamage(int damage);
+        int TakeDamage(int damage);
     }
 }
