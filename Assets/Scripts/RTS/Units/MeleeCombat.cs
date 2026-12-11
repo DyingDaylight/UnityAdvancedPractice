@@ -41,7 +41,7 @@ public class MeleeCombat : MonoBehaviour
         if (Time.time < nextAttackTime)
             return;
         
-        CombatTarget? target = FindClosestTarget();
+        CombatTarget? target = FindClosestTarget(attackRange);
 
         if (target.HasValue)
             Attack(target.Value);
@@ -132,12 +132,12 @@ public class MeleeCombat : MonoBehaviour
         nextRepathTime = Time.time + repathInterval;
     }
     
-    private CombatTarget? FindClosestTarget()
+    public CombatTarget? FindClosestTarget(float range)
     {
         float minDistance = float.MaxValue;
         CombatTarget? closestTarget = null;
         
-        Collider[] colliders = Physics.OverlapSphere(unit.transform.position, attackRange, targetLayers);
+        Collider[] colliders = Physics.OverlapSphere(unit.transform.position, range, targetLayers);
         foreach (Collider collider in colliders) 
         {
             if (!collider.TryGetComponent<IDamageable>(out IDamageable damageable))
