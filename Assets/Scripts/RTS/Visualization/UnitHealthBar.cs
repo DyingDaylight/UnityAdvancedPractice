@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 public class UnitHealthBar : MonoBehaviour
 {
+    [SerializeField] private Canvas canvas;
     [SerializeField] private Unit unit;
     [SerializeField] private Slider slider;
     [SerializeField] private Image image;
@@ -35,6 +36,9 @@ public class UnitHealthBar : MonoBehaviour
     {
         slider.maxValue = maxHealth;
         slider.value = currentHealth;
+        
+        if (currentHealth <= 0)
+            canvas.enabled = false;
     }
 
     private void Start()

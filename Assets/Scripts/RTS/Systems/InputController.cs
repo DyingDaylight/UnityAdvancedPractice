@@ -45,7 +45,9 @@ namespace RTS.Systems
             
             isSelecting = false;
             isDragging = false;
-            selectionBox.Hide();
+            
+            if (selectionBox != null)
+                selectionBox.Hide();
         }
         
         private void Start()
