@@ -13,14 +13,20 @@ namespace RTS.Systems
         [SerializeField] private UnitRegistry unitRegistry;
         [SerializeField] private SelectionBox selectionBox;
         [SerializeField] private SelectionManager selectionManager;
+        [SerializeField] private CombatController combatController;
         [SerializeField] private MovementController movementController;
         [SerializeField] private PathVisualizationSystem pathVisualizationSystem;
-        
+
         [Header("Settings")]
         [SerializeField, Min(0f)] private float dragThreshold = 10f;
         [SerializeField] private LayerMask groundLayer;
+        
+        [Header("Cursors")]
+        [SerializeField] private Texture2D attackCursor;
+        [SerializeField] private Vector2 attackCursorHotspot;
 
         private Vector2 selectionStartPosition;
+        private bool isAttackCursorActive;
         private bool isSelecting;
         private bool isDragging;
         
@@ -33,6 +39,8 @@ namespace RTS.Systems
         private void OnDisable()
         {
             selectionManager.SelectionChanged -= HandleSelectionChanged;
+            Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
+            isSelecting = false;
         }
         
         private void Start()
@@ -46,11 +54,12 @@ namespace RTS.Systems
                 return;
 
             HandleSelectionInput();
+            UpdateCursor();
             
             if (isSelecting)
                 return;
             
-            HandleMovementInput();
+            HandleCommandInput();
             UpdatePathPreview();
         }
 
@@ -69,10 +78,10 @@ namespace RTS.Systems
                 FinishSelection();
         }
 
-        private void HandleMovementInput()
+        private void HandleCommandInput()
         {
             if (Mouse.current.rightButton.wasPressedThisFrame)
-                IssueMovementCommand();
+                IssueCommand();
         }
 
         private void BeginSelection()
@@ -168,11 +177,22 @@ namespace RTS.Systems
             pathVisualizationSystem.ClearPreview();
         }
 
-        private void IssueMovementCommand()
+        private void IssueCommand()
         {
             if (selectionManager.SelectedUnits.Count == 0)
                 return;
+
+            if (TryGetAttackTargetUnderCursor(out CombatTarget target))
+            {
+                IssueAttackCommand(target);
+                return;
+            }
             
+            IssueMovementCommand();
+        }
+        
+        private void IssueMovementCommand()
+        {
             if (!TryGetGroundPoint(out Vector3 target))
                 return;
 
@@ -181,6 +201,11 @@ namespace RTS.Systems
             
             if (!success)
                 Debug.Log("Invalid formation destination");
+        }
+
+        private void IssueAttackCommand(CombatTarget target)
+        {
+            combatController.AttackTarget(selectionManager.SelectedUnits, target);
         }
         
         private bool IsShiftPressed()
@@ -208,6 +233,30 @@ namespace RTS.Systems
 
             point = default;
             return false;
+        }
+
+        private bool TryGetAttackTargetUnderCursor(out CombatTarget target)
+        {
+            target = default;
+            
+            Ray ray = GetMouseRay();
+            
+            if (!Physics.Raycast(ray, out RaycastHit hit))
+                return false;
+            
+            if (!hit.collider.TryGetComponent<IDamageable>(out var damageable))
+                return false;
+            
+            if (!damageable.IsAlive)
+                return false;
+            
+            if (hit.collider.TryGetComponent<ITeamMember>(out var teamMember) &&
+                teamMember.Team == Team.Player)
+                return false;
+            
+            target = new CombatTarget(hit.collider.gameObject.name, damageable, hit.collider.transform);
+
+            return true;
         }
         
         private bool TryGetUnitUnderCursor(out Unit unit)
@@ -248,6 +297,23 @@ namespace RTS.Systems
             }
             
             return unitsInRect;
+        }
+
+        private void UpdateCursor()
+        {
+            bool canAttack = !isSelecting 
+                             && selectionManager.SelectedUnits.Count > 0
+                             && TryGetAttackTargetUnderCursor(out _);
+            
+            if (isAttackCursorActive == canAttack)
+                return;
+
+            isAttackCursorActive = canAttack;
+            
+            Cursor.SetCursor(
+                canAttack ? attackCursor : null,
+                canAttack ? attackCursorHotspot : Vector2.zero,
+                CursorMode.Auto);
         }
     }
 }

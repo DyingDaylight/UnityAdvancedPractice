@@ -36,9 +36,15 @@ namespace RTS.Systems
             
             for (int i = 0; i < orderedUnits.Count; i++)
             {
-                UnitMovement movement = orderedUnits[i].Movement;
+                Unit unit = orderedUnits[i];
+                UnitMovement movement = unit.Movement;
 
-                if (append)
+                bool shouldAppend = append && !HasAttackOrder(unit);
+                
+                if (unit.TryGetComponent<MeleeCombat>(out var combat))
+                    combat.ClearAttackTarget();
+                
+                if (shouldAppend)
                     movement.AddWaypoint(destinations[i].Position);
                 else
                     movement.SendTo(destinations[i].Position);
@@ -130,7 +136,9 @@ namespace RTS.Systems
             if (!HasEnoughSpace(position.Value, occupiedPositions))
                 return null;
             
-            bool pathValid = append 
+            bool shouldAppend = append && !HasAttackOrder(unit);
+            
+            bool pathValid = shouldAppend 
                     ? unit.Movement.TryCalculatePath(unit.Movement.GetLastPlannedPosition(), 
                         position.Value, path) 
                     : unit.Movement.TryCalculatePath(position.Value, path);
@@ -139,6 +147,11 @@ namespace RTS.Systems
                 return null;
             
             return new FormationDestination(position.Value, path.corners);
+        }
+
+        private bool HasAttackOrder(Unit unit)
+        {
+            return unit.TryGetComponent<MeleeCombat>(out var combat) && combat.HasAttackOrder;
         }
         
         private FormationDestination? FindAlternativePosition(Vector3 desiredPosition, Unit unit, List<Vector3> occupiedPositions,

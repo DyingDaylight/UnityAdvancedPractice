@@ -675,12 +675,15 @@ MonoBehaviour:
   unitRegistry: {fileID: 1459164734}
   selectionBox: {fileID: 1492318595}
   selectionManager: {fileID: 1728228163}
+  combatController: {fileID: 1222640763}
   movementController: {fileID: 2142874824}
   pathVisualizationSystem: {fileID: 2017696590}
   dragThreshold: 10
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
+  attackCursor: {fileID: 2800000, guid: a9224222f8c5afa479c51441facccf02, type: 3}
+  attackCursorHotspot: {x: 32, y: 32}
 --- !u!4 &351691419
 Transform:
   m_ObjectHideFlags: 0
@@ -1205,6 +1208,7 @@ Transform:
   - {fileID: 2017696589}
   - {fileID: 49489342}
   - {fileID: 173036748}
+  - {fileID: 1222640762}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &678234719
@@ -2217,6 +2221,50 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1193814352}
   m_CullTransparentMesh: 1
+--- !u!1 &1222640761
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1222640762}
+  - component: {fileID: 1222640763}
+  m_Layer: 0
+  m_Name: CombatController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1222640762
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1222640761}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 662745824}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1222640763
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1222640761}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 671cbdb211704734e8cad231bf3c47fa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatController
 --- !u!1 &1238762588
 GameObject:
   m_ObjectHideFlags: 0

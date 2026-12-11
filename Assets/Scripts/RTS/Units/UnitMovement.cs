@@ -34,6 +34,7 @@ namespace RTS.Units
         private int recoveryAttempts;
 
         public bool HasMoveOrder => hasDestination || isJumping;
+        public bool IsJumping => isJumping;
 
         private void Start()
         {
@@ -122,6 +123,24 @@ namespace RTS.Units
                    path.status == NavMeshPathStatus.PathComplete;
         }
 
+        public void CancelMoveOrder()
+        {
+            waypoints.Clear();
+
+            if (isJumping)
+            {
+                replaceDestinationAfterJump = true;
+                return;
+            }
+            
+            hasDestination = false;
+
+            if (agent.isActiveAndEnabled && agent.isOnNavMesh)
+                agent.ResetPath();
+            
+            ResetStuckDetection();
+        }
+        
         public void Stop()
         {
             if (jumpCoroutine != null)

@@ -11,14 +11,31 @@ public class MeleeCombat : MonoBehaviour
     [SerializeField] private LayerMask targetLayers;
     [SerializeField] private Unit unit;
 
+    [Header("Chase")]
+    [SerializeField, Min(0.01f)] private float approachDistance = 1f;
+    [SerializeField, Min(0.01f)] private float repathInterval = 0.25f;
+    
+    private CombatTarget? orderedTarget;
     private float nextAttackTime;
+    private float nextRepathTime;
+    
+    public bool HasAttackOrder => orderedTarget.HasValue;
 
     // C# event: notifies other systems about an attack without coupling combat to its listeners.
     public event Action OnAttack;
     
     void Update()
     {
-        if (!unit.Health.IsAlive || unit.Movement.HasMoveOrder)
+        if (!unit.Health.IsAlive || unit.Movement.IsJumping)
+            return;
+        
+        if (orderedTarget.HasValue)
+        {
+           HandleAttackOrder();
+           return;
+        }
+
+        if (unit.Movement.HasMoveOrder)
             return;
 
         if (Time.time < nextAttackTime)
@@ -26,25 +43,95 @@ public class MeleeCombat : MonoBehaviour
         
         CombatTarget? target = FindClosestTarget();
 
-        if (!target.HasValue)
-            return;
+        if (target.HasValue)
+            Attack(target.Value);
+    }
 
-        string attackerName = unit.name;
-        string targetName = target.Value.Name;
+    public void SetAttackTarget(CombatTarget target)
+    {
+        if (target.Transform == null || !target.Damageable.IsAlive)
+            return;
         
-        FaceTarget(target.Value.Transform);
-        int damage = target.Value.Damageable.TakeDamage(attackDamage);
+        orderedTarget = target;
+        nextRepathTime = 0f;
+        unit.Movement.CancelMoveOrder();
+    }
+
+    public void ClearAttackTarget()
+    {
+        if (!orderedTarget.HasValue)
+            return;
+        
+        orderedTarget = null;
+        unit.Movement.CancelMoveOrder();
+    }
+
+    private void HandleAttackOrder()
+    {
+        CombatTarget target = orderedTarget.Value;
+
+        if (target.Transform == null || !target.Damageable.IsAlive)
+        {
+            ClearAttackTarget();
+            return;
+        }
+        
+        Vector3 targetPosition = target.Transform.position;
+
+        if (Vector3.Distance(transform.position, targetPosition) <= attackRange)
+        {
+            if (unit.Movement.HasMoveOrder)
+                unit.Movement.CancelMoveOrder();
+            
+            Attack(target);
+            return;
+        }
+
+        ChaseTarget(target.Transform.position);
+    }
+
+    private void Attack(CombatTarget target)
+    {
+        if (Time.time < nextAttackTime)
+            return;
+        
+        string attackerName = unit.name;
+        string targetName = target.Name;
+        
+        FaceTarget(target.Transform);
+        
+        int damage = target.Damageable.TakeDamage(attackDamage);
         nextAttackTime = Time.time + 1f / attackRate;
 
         if (damage > 0)
         {
-            bool isFatal = !target.Value.Damageable.IsAlive;
+            bool isFatal = !target.Damageable.IsAlive;
             CombatEvents.RaiseDamageDealt(new CombatEventData(attackerName, targetName, damage, isFatal));
         }
         
         OnAttack?.Invoke();
     }
 
+    private void ChaseTarget(Vector3 targetPosition)
+    {
+        if (unit.Movement.TryGetActiveDestination(out Vector3 destination) &&
+            Vector3.Distance(destination, targetPosition) <= approachDistance)
+                return;
+        
+        if (Time.time < nextRepathTime)
+            return;
+        
+        Vector3 direction = transform.position - targetPosition;
+        direction.y = 0f;
+        direction.Normalize();
+        
+        Vector3 newDestination = targetPosition + direction * approachDistance;
+        
+        unit.Movement.SendTo(newDestination);
+        
+        nextRepathTime = Time.time + repathInterval;
+    }
+    
     private CombatTarget? FindClosestTarget()
     {
         float minDistance = float.MaxValue;
