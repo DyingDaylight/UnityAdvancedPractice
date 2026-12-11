@@ -13,6 +13,12 @@ namespace RTS.Units
         private static readonly int AttackHash = Animator.StringToHash("Attack");
         private static readonly int HitHash = Animator.StringToHash("Hit");
         private static readonly int IsDeadHash = Animator.StringToHash("IsDead");
+        private static readonly int AnimationOffsetId = Animator.StringToHash("AnimationOffset");
+
+        private void Start()
+        {
+            animator.SetFloat(AnimationOffsetId, Random.value);
+        }
         
         private void Update()
         {
