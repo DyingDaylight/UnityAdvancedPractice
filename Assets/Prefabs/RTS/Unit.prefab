@@ -329,7 +329,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   attackDamage: 10
   attackRange: 2.5
-  attackRate: 1
+  attackRate: 0.6
   targetLayers:
     serializedVersion: 2
     m_Bits: 384
@@ -3230,7 +3230,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3136820629370392942, guid: 62dcba975a0bdfe47bef48ea43049412, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6294433782271035113}
   m_SourcePrefab: {fileID: 100100000, guid: 62dcba975a0bdfe47bef48ea43049412, type: 3}
 --- !u!95 &2569183697657750381 stripped
 Animator:
@@ -3247,6 +3250,24 @@ SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 3352844958819940736, guid: 62dcba975a0bdfe47bef48ea43049412, type: 3}
   m_PrefabInstance: {fileID: 7392422750200697511}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &5557179076340859849 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3136820629370392942, guid: 62dcba975a0bdfe47bef48ea43049412, type: 3}
+  m_PrefabInstance: {fileID: 7392422750200697511}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6294433782271035113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5557179076340859849}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8bbe515d3380cab47bf28f3d2e312388, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  meleeCombat: {fileID: 6206686262071779439}
 --- !u!4 &6046703464837176480 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3854269363171675655, guid: 62dcba975a0bdfe47bef48ea43049412, type: 3}

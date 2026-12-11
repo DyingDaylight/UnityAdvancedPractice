@@ -38,6 +38,9 @@ public class UnitCombatEffects : MonoBehaviour
 
     private void HandleDamage(int damage)
     {
+        if (meleeCombat.IsWindingUp)
+            return;
+        
         onHitEffects.Invoke();
     }
 

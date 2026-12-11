@@ -16,10 +16,14 @@ public class MeleeCombat : MonoBehaviour
     [SerializeField, Min(0.01f)] private float repathInterval = 0.25f;
     
     private CombatTarget? orderedTarget;
+    private CombatTarget? attackTarget;
+    
     private float nextAttackTime;
     private float nextRepathTime;
     
     public bool HasAttackOrder => orderedTarget.HasValue;
+    public bool IsAttacking { get; private set; }
+    public bool IsWindingUp => IsAttacking && attackTarget.HasValue;
 
     // C# event: notifies other systems about an attack without coupling combat to its listeners.
     public event Action OnAttack;
@@ -37,7 +41,7 @@ public class MeleeCombat : MonoBehaviour
 
     void Update()
     {
-        if (!unit.Health.IsAlive || unit.Movement.IsJumping)
+        if (!unit.Health.IsAlive || unit.Movement.IsJumping || IsAttacking)
             return;
         
         if (orderedTarget.HasValue)
@@ -55,7 +59,7 @@ public class MeleeCombat : MonoBehaviour
         CombatTarget? target = FindClosestTarget(attackRange);
 
         if (target.HasValue)
-            Attack(target.Value);
+            StartAttack(target.Value);
     }
 
     public void SetAttackTarget(CombatTarget target)
@@ -84,6 +88,12 @@ public class MeleeCombat : MonoBehaviour
             unit.Movement.CancelMoveOrder();
     }
 
+    public void EndAttack()
+    {
+        attackTarget = null;
+        IsAttacking = false;
+    }
+    
     private void HandleAttackOrder()
     {
         CombatTarget target = orderedTarget.Value;
@@ -101,33 +111,55 @@ public class MeleeCombat : MonoBehaviour
             if (unit.Movement.HasMoveOrder)
                 unit.Movement.CancelMoveOrder();
             
-            Attack(target);
+            StartAttack(target);
             return;
         }
 
         ChaseTarget(target.Transform.position);
     }
 
-    private void Attack(CombatTarget target)
+    private void StartAttack(CombatTarget target)
     {
-        if (Time.time < nextAttackTime)
+        if (IsAttacking || Time.time < nextAttackTime)
+            return;
+        
+        IsAttacking = true;
+        attackTarget = target;
+        
+        FaceTarget(target.Transform);
+        
+        nextAttackTime = Time.time + 1f / attackRate;
+        
+        OnAttack?.Invoke();
+    }
+
+    public void ApplyAttackDamage()
+    {
+        if (!attackTarget.HasValue)
+            return;
+        
+        CombatTarget target = attackTarget.Value;
+        attackTarget = null;
+        
+        if (!unit.Health.IsAlive || unit.Movement.HasMoveOrder)
+            return;
+        
+        if (target.Transform == null || !target.Damageable.IsAlive)
+            return;
+        
+        if (Vector3.Distance(transform.position, target.Transform.position) > attackRange)
             return;
         
         string attackerName = unit.name;
         string targetName = target.Name;
         
-        FaceTarget(target.Transform);
-        
         int damage = target.Damageable.TakeDamage(attackDamage);
-        nextAttackTime = Time.time + 1f / attackRate;
-
+        
         if (damage > 0)
         {
             bool isFatal = !target.Damageable.IsAlive;
             CombatEvents.RaiseDamageDealt(new CombatEventData(attackerName, targetName, damage, isFatal));
-        }
-        
-        OnAttack?.Invoke();
+        }    
     }
 
     private void ChaseTarget(Vector3 targetPosition)
