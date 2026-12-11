@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AOC_Zombie
+  m_Controller: {fileID: 9100000, guid: d10e3ca669e02a34aba6b2432af9dd9e, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: -203655887218126122, guid: 7b7c0e74c45c35d4586360fade65ba77, type: 3}
+    m_OverrideClip: {fileID: -203655887218126122, guid: e247ba23cb405b3468d017d50d710659, type: 3}
+  - m_OriginalClip: {fileID: -203655887218126122, guid: 8a95f7a0f410a514592f5f7632581987, type: 3}
+    m_OverrideClip: {fileID: -203655887218126122, guid: e1269de9456caab44a87af5b791da7a6, type: 3}
+  - m_OriginalClip: {fileID: -203655887218126122, guid: 3fd471678425db747b398497018c39d7, type: 3}
+    m_OverrideClip: {fileID: -203655887218126122, guid: c00a47f3adccfb6449b07d80d3193b9d, type: 3}
