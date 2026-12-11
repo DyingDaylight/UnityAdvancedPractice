@@ -268,6 +268,13 @@ namespace RTS.Units
             Vector3 start = transform.position;
             Vector3 end = linkData.endPos + Vector3.up * agent.baseOffset;
 
+            agent.updateRotation = false;
+            
+            Vector3 direction = end - start;
+            direction.y = 0f;
+            if (direction.sqrMagnitude > 0.0001f)
+                transform.rotation = Quaternion.LookRotation(direction);
+            
             float elapsed = 0f;
             while (elapsed < jumpDuration)
             {
@@ -281,6 +288,7 @@ namespace RTS.Units
             
             transform.position = end;
             agent.CompleteOffMeshLink();
+            agent.updateRotation = true;
             
             isJumping = false;
             jumpCoroutine = null;

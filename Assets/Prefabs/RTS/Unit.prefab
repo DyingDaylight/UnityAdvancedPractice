@@ -470,6 +470,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RTS.Units.UnitAnimation
   animator: {fileID: 2569183697657750381}
   agent: {fileID: 8940990548437847127}
+  movement: {fileID: 7135089085046371451}
   speedDampTime: 0.1
 --- !u!1 &4791162760312821387
 GameObject:

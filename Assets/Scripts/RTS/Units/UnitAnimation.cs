@@ -7,6 +7,7 @@ namespace RTS.Units
     {
         [SerializeField] private Animator animator;
         [SerializeField] private NavMeshAgent agent;
+        [SerializeField] private UnitMovement movement;
         [SerializeField] private float speedDampTime = 0.1f;
         
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
@@ -16,6 +17,7 @@ namespace RTS.Units
         private static readonly int AnimationOffsetId = Animator.StringToHash("AnimationOffset");
         private static readonly int WaveId = Animator.StringToHash("Wave");
         private static readonly int MirrorHitId = Animator.StringToHash("MirrorHit");
+        private static readonly int IsJumpingId = Animator.StringToHash("IsJumping");
 
         private void Start()
         {
@@ -25,6 +27,7 @@ namespace RTS.Units
         private void Update()
         {
             animator.SetFloat(SpeedHash, agent.velocity.magnitude, speedDampTime, Time.deltaTime);
+            animator.SetBool(IsJumpingId, movement.IsJumping);
         }
         
         public void PlayAttack()
