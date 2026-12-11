@@ -125,11 +125,11 @@ AnimatorStateMachine:
   - {fileID: -1598710818144262942}
   m_EntryTransitions: []
   m_StateMachineTransitions:
+  - first: {fileID: 2222916510642826832}
+    second: []
   - first: {fileID: 7248307529650439618}
     second:
     - {fileID: 6829037082633748618}
-  - first: {fileID: 2222916510642826832}
-    second: []
   m_StateMachineBehaviours: []
   m_AnyStatePosition: {x: 460, y: 0, z: 0}
   m_EntryPosition: {x: 50, y: 120, z: 0}
@@ -193,6 +193,12 @@ AnimatorController:
   - m_Name: Macarena
     m_Type: 9
     m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: DanceSpeed
+    m_Type: 1
+    m_DefaultFloat: 1.3
     m_DefaultInt: 0
     m_DefaultBool: 0
     m_Controller: {fileID: 9100000}
@@ -398,13 +404,13 @@ AnimatorState:
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
   m_Mirror: 0
-  m_SpeedParameterActive: 0
+  m_SpeedParameterActive: 1
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: -203655887218126122, guid: fc72dab78afafcc49bd29ca23dfa0c39, type: 3}
   m_Tag: 
-  m_SpeedParameter: 
+  m_SpeedParameter: DanceSpeed
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
