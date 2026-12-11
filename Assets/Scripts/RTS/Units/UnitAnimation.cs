@@ -15,6 +15,7 @@ namespace RTS.Units
         private static readonly int IsDeadHash = Animator.StringToHash("IsDead");
         private static readonly int AnimationOffsetId = Animator.StringToHash("AnimationOffset");
         private static readonly int WaveId = Animator.StringToHash("Wave");
+        private static readonly int MirrorHitId = Animator.StringToHash("MirrorHit");
 
         private void Start()
         {
@@ -33,6 +34,7 @@ namespace RTS.Units
 
         public void PlayHit()
         {
+            animator.SetBool(MirrorHitId, Random.value < 0.5f);
             animator.SetTrigger(HitHash);
         }
 
