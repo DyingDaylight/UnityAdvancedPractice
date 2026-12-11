@@ -23,7 +23,18 @@ public class MeleeCombat : MonoBehaviour
 
     // C# event: notifies other systems about an attack without coupling combat to its listeners.
     public event Action OnAttack;
-    
+
+    private void OnEnable()
+    {
+        unit.Health.OnDied += ClearAttackTarget;
+    }
+
+    private void OnDisable()
+    {
+        unit.Health.OnDied -= ClearAttackTarget;
+        ClearAttackTarget();
+    }
+
     void Update()
     {
         if (!unit.Health.IsAlive || unit.Movement.IsJumping)
@@ -52,7 +63,11 @@ public class MeleeCombat : MonoBehaviour
         if (target.Transform == null || !target.Damageable.IsAlive)
             return;
         
+        ClearAttackTarget();
+        
         orderedTarget = target;
+        target.Damageable.OnDied += ClearAttackTarget;
+        
         nextRepathTime = 0f;
         unit.Movement.CancelMoveOrder();
     }
@@ -62,8 +77,11 @@ public class MeleeCombat : MonoBehaviour
         if (!orderedTarget.HasValue)
             return;
         
+        orderedTarget.Value.Damageable.OnDied -= ClearAttackTarget;
         orderedTarget = null;
-        unit.Movement.CancelMoveOrder();
+        
+        if (unit.Health.IsAlive)
+            unit.Movement.CancelMoveOrder();
     }
 
     private void HandleAttackOrder()
@@ -115,8 +133,8 @@ public class MeleeCombat : MonoBehaviour
     private void ChaseTarget(Vector3 targetPosition)
     {
         if (unit.Movement.TryGetActiveDestination(out Vector3 destination) &&
-            Vector3.Distance(destination, targetPosition) <= approachDistance)
-                return;
+            Vector3.Distance(destination, targetPosition) <= attackRange)
+            return;
         
         if (Time.time < nextRepathTime)
             return;

@@ -39,8 +39,13 @@ namespace RTS.Systems
         private void OnDisable()
         {
             selectionManager.SelectionChanged -= HandleSelectionChanged;
+            
             Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
+            isAttackCursorActive = false;
+            
             isSelecting = false;
+            isDragging = false;
+            selectionBox.Hide();
         }
         
         private void Start()

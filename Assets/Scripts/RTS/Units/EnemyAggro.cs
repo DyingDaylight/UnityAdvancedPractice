@@ -19,7 +19,7 @@ namespace RTS.Units
             if (!IsIdle())
                 return;
             
-            if (Time.time > nextDetectionTime)
+            if (Time.time < nextDetectionTime)
                 return;
             
             nextDetectionTime = Time.time + detectionInterval;
