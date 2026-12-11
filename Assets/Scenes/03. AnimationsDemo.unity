@@ -341,6 +341,7 @@ MonoBehaviour:
   jumpAction: {fileID: -2099379676528639254, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   twistAction: {fileID: -7854045406294780822, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   macarenaAction: {fileID: -3510130267898752806, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  waveAction: {fileID: -6044197813681791706, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!1001 &705818912
 PrefabInstance:
   m_ObjectHideFlags: 0

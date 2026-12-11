@@ -9,11 +9,13 @@ public class CharacterAnimation : MonoBehaviour
     [SerializeField] private InputActionReference jumpAction;
     [SerializeField] private InputActionReference twistAction;
     [SerializeField] private InputActionReference macarenaAction;
+    [SerializeField] private InputActionReference waveAction;
     
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
     private static readonly int JumpHash = Animator.StringToHash("Jump");
     private static readonly int TwistHash = Animator.StringToHash("Twist");
     private static readonly int MacarenaHash = Animator.StringToHash("Macarena");
+    private static readonly int WaveHash = Animator.StringToHash("Wave");
 
     private void Update()
     {
@@ -25,6 +27,9 @@ public class CharacterAnimation : MonoBehaviour
 
         if (macarenaAction.action.WasPressedThisFrame())
             animator.SetTrigger(MacarenaHash);
+        
+        if (waveAction.action.WasPressedThisFrame())
+            animator.SetTrigger(WaveHash);
     }
     
     private void LateUpdate()
