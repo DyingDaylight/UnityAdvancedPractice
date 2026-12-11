@@ -27,6 +27,9 @@ namespace RTS.Systems
 
             if (keyboard.digit4Key.wasPressedThisFrame)
                 ApplyToSelected(animation => animation.Revive());
+            
+            if (keyboard.digit5Key.wasPressedThisFrame)
+                ApplyToSelected(animation => animation.PlayWave());
         }
         
         private void ApplyToSelected(System.Action<UnitAnimation> action)
