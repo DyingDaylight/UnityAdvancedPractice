@@ -1,3 +1,4 @@
+
 {
     "version": 1,
     "name": "InputSystem_Actions",
@@ -120,6 +121,26 @@
                     "name": "Wave",
                     "type": "Button",
                     "id": "5d85907d-38fd-4a70-8737-38864a871ae1",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Save",
+                    "type": "Button",
+                    "id": "be7966d0-ba55-441f-8339-44652f52337d",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Load",
+                    "type": "Button",
+                    "id": "b472ab22-abbe-4c5c-8678-219768e6edcb",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -444,6 +465,28 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "Wave",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "46597b18-0a0e-4509-ab21-3a71e8a556ec",
+                    "path": "<Keyboard>/f5",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Save",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b4ff201b-e510-4585-9fbb-1d91550f315f",
+                    "path": "<Keyboard>/f9",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Load",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
