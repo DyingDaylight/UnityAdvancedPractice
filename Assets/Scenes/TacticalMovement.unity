@@ -2844,6 +2844,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: EnemySkeleton4
       objectReference: {fileID: 0}
+    - target: {fileID: 865883607750043128, guid: 5455a91f66d4aad4a9d5efe29a13cbb6, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2141604364526755588, guid: 5455a91f66d4aad4a9d5efe29a13cbb6, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0

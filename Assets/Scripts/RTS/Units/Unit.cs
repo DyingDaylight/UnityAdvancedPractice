@@ -7,14 +7,23 @@ namespace RTS.Units
     {
         [SerializeField] private Team team;
         [SerializeField] private UnitControl control;
+        [SerializeField] private UnitConfig config;
         [SerializeField] private Health health;
+        [SerializeField] private MeleeCombat combat;
         [SerializeField] private UnitMovement movement;
         [SerializeField] private GameObject selectionIndicator;
 
         public Team Team => team;
         public UnitControl Control => control;
+        public UnitConfig Config => config;
         public Health Health => health;
         public UnitMovement Movement => movement;
+        
+        private void Awake()
+        {
+            health.Initialize(config.MaxHealth);
+            movement.Initialize(config.MovementSpeed);
+        }
         
         public void SetSelected(bool selected)
         {

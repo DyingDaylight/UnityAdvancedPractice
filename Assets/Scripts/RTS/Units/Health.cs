@@ -23,9 +23,15 @@ public class Health : MonoBehaviour, IDamageable
     
     void Awake()
     {
-        currentHealth = maxHealth;    
+        Initialize(maxHealth); 
     }
 
+    public void Initialize(int maxHealth)
+    {
+        this.maxHealth = Mathf.Max(1, maxHealth);
+        currentHealth = this.maxHealth;
+    }
+    
     public int TakeDamage(int damage)
     {
         int actualDamage = 0;

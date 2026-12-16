@@ -10,7 +10,7 @@ public class UnitCombatEffects : MonoBehaviour
     
     
     // UnityEvent: allows designers to configure attack effects in the Inspector.
-    [SerializeField] private UnityEvent onAttackEffects = new UnityEvent();
+    [SerializeField] private UnityEvent<float> onAttackEffects = new UnityEvent<float>();
 
     // UnityEvent: allows designers to configure hit effects in the Inspector.
     [SerializeField] private UnityEvent onHitEffects = new UnityEvent();
@@ -44,9 +44,9 @@ public class UnitCombatEffects : MonoBehaviour
         onHitEffects.Invoke();
     }
 
-    private void HandleAttack()
+    private void HandleAttack(float attackRate)
     {
-        onAttackEffects.Invoke();
+        onAttackEffects.Invoke(attackRate);
     }
 
     private void HandleDeath()

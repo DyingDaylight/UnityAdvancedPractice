@@ -8,10 +8,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1113308474599953801, guid: 5506f66a5bf772a4bb239786d2e6c9a4, type: 3}
+      propertyPath: config
+      value: 
+      objectReference: {fileID: 11400000, guid: 286d0b63f34175649add2d9ce1d720e2, type: 2}
     - target: {fileID: 2408157339684324644, guid: 5506f66a5bf772a4bb239786d2e6c9a4, type: 3}
       propertyPath: animator
       value: 
       objectReference: {fileID: 8683629187967033095}
+    - target: {fileID: 2832444163729626932, guid: 5506f66a5bf772a4bb239786d2e6c9a4, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3959334408891592136, guid: 5506f66a5bf772a4bb239786d2e6c9a4, type: 3}
       propertyPath: m_Name
       value: Zombie

@@ -5,9 +5,6 @@ using UnityEngine;
 
 public class MeleeCombat : MonoBehaviour
 {
-    [SerializeField, Min(1)] private int attackDamage = 10;
-    [SerializeField, Min(0.01f)] private float attackRange = 1.5f;
-    [SerializeField, Min(0.01f)] private float attackRate = 1;
     [SerializeField] private LayerMask targetLayers;
     [SerializeField] private Unit unit;
 
@@ -21,12 +18,15 @@ public class MeleeCombat : MonoBehaviour
     private float nextAttackTime;
     private float nextRepathTime;
     
+    private int AttackDamage => unit.Config.AttackDamage;
+    private float AttackRange => unit.Config.AttackRange;
+    
     public bool HasAttackOrder => orderedTarget.HasValue;
     public bool IsAttacking { get; private set; }
     public bool IsWindingUp => IsAttacking && attackTarget.HasValue;
 
     // C# event: notifies other systems about an attack without coupling combat to its listeners.
-    public event Action OnAttack;
+    public event Action<float> OnAttack;
 
     private void OnEnable()
     {
@@ -56,12 +56,12 @@ public class MeleeCombat : MonoBehaviour
         if (Time.time < nextAttackTime)
             return;
         
-        CombatTarget? target = FindClosestTarget(attackRange);
+        CombatTarget? target = FindClosestTarget(AttackRange);
 
         if (target.HasValue)
             StartAttack(target.Value);
     }
-
+    
     public void SetAttackTarget(CombatTarget target)
     {
         if (target.Transform == null || !target.Damageable.IsAlive)
@@ -105,8 +105,8 @@ public class MeleeCombat : MonoBehaviour
         }
         
         Vector3 targetPosition = target.Transform.position;
-
-        if (Vector3.Distance(transform.position, targetPosition) <= attackRange)
+        
+        if (Vector3.Distance(transform.position, targetPosition) <= AttackRange)
         {
             if (unit.Movement.HasMoveOrder)
                 unit.Movement.CancelMoveOrder();
@@ -128,9 +128,10 @@ public class MeleeCombat : MonoBehaviour
         
         FaceTarget(target.Transform);
         
+        float attackRate = unit.Config.GetRandomAttackRate();
         nextAttackTime = Time.time + 1f / attackRate;
         
-        OnAttack?.Invoke();
+        OnAttack?.Invoke(attackRate);
     }
 
     public void ApplyAttackDamage()
@@ -147,13 +148,13 @@ public class MeleeCombat : MonoBehaviour
         if (target.Transform == null || !target.Damageable.IsAlive)
             return;
         
-        if (Vector3.Distance(transform.position, target.Transform.position) > attackRange)
+        if (Vector3.Distance(transform.position, target.Transform.position) > AttackRange)
             return;
         
         string attackerName = unit.name;
         string targetName = target.Name;
         
-        int damage = target.Damageable.TakeDamage(attackDamage);
+        int damage = target.Damageable.TakeDamage(AttackDamage);
         
         if (damage > 0)
         {
@@ -165,7 +166,7 @@ public class MeleeCombat : MonoBehaviour
     private void ChaseTarget(Vector3 targetPosition)
     {
         if (unit.Movement.TryGetActiveDestination(out Vector3 destination) &&
-            Vector3.Distance(destination, targetPosition) <= attackRange)
+            Vector3.Distance(destination, targetPosition) <= AttackRange)
             return;
         
         if (Time.time < nextRepathTime)

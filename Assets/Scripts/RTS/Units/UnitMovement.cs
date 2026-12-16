@@ -70,6 +70,11 @@ namespace RTS.Units
 
             CheckStuck();
         }
+        
+        public void Initialize(float movementSpeed)
+        {
+            agent.speed = movementSpeed;
+        }
 
         public void SendTo(Vector3 desiredPosition)
         {

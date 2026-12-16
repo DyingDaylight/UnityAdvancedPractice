@@ -8,6 +8,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1113308474599953801, guid: 5506f66a5bf772a4bb239786d2e6c9a4, type: 3}
+      propertyPath: config
+      value: 
+      objectReference: {fileID: 11400000, guid: 4ca748e41a48d0441a47f608a01122b3, type: 2}
     - target: {fileID: 2408157339684324644, guid: 5506f66a5bf772a4bb239786d2e6c9a4, type: 3}
       propertyPath: animator
       value: 

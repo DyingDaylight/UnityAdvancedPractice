@@ -227,7 +227,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ControllableUnit
   team: 0
   control: 0
+  config: {fileID: 0}
   health: {fileID: 7150864311747047836}
+  combat: {fileID: 6206686262071779439}
   movement: {fileID: 7135089085046371451}
   selectionIndicator: {fileID: 3484617573179632947}
 --- !u!114 &7135089085046371451
@@ -272,9 +274,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8d2ed2787be25314082c5bedbdcec772, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  attackDamage: 10
-  attackRange: 2.5
-  attackRate: 0.6
   targetLayers:
     serializedVersion: 2
     m_Bits: 384
@@ -316,7 +315,7 @@ MonoBehaviour:
       - m_Target: {fileID: 2408157339684324644}
         m_TargetAssemblyTypeName: RTS.Units.UnitAnimation, Assembly-CSharp
         m_MethodName: PlayAttack
-        m_Mode: 1
+        m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine

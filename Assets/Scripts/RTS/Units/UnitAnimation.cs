@@ -18,10 +18,14 @@ namespace RTS.Units
         private static readonly int WaveId = Animator.StringToHash("Wave");
         private static readonly int MirrorHitId = Animator.StringToHash("MirrorHit");
         private static readonly int IsJumpingId = Animator.StringToHash("IsJumping");
+        private static readonly int AttackSpeedId = Animator.StringToHash("AttackSpeed");
 
+        private float attackClipLength;
+        
         private void Start()
         {
             animator.SetFloat(AnimationOffsetId, Random.value);
+            CacheAttackClipLength();
         }
         
         private void Update()
@@ -32,6 +36,15 @@ namespace RTS.Units
         
         public void PlayAttack()
         {
+            animator.SetFloat(AttackSpeedId, 1f);
+            animator.SetTrigger(AttackHash);
+        }
+        
+        public void PlayAttack(float attackRate)
+        {
+            float attackSpeed = attackClipLength * attackRate;
+
+            animator.SetFloat(AttackSpeedId, attackSpeed);
             animator.SetTrigger(AttackHash);
         }
 
@@ -58,6 +71,20 @@ namespace RTS.Units
         public void PlayWave()
         {
             animator.SetTrigger(WaveId);
+        }
+        
+        private void CacheAttackClipLength()
+        {
+            foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
+            {
+                if (clip.name == "Attack")
+                {
+                    attackClipLength = clip.length;
+                    return;
+                }
+            }
+
+            Debug.LogError("Attack animation clip not found.", this);
         }
     }
 }
