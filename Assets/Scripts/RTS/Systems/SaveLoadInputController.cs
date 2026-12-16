@@ -7,6 +7,8 @@ public class SaveLoadInputController : MonoBehaviour
     [SerializeField] private InputActionReference saveAction;
     [SerializeField] private InputActionReference loadAction;
 
+    [SerializeField] private SaveLoadManager saveLoadManager;
+    
     private void OnEnable()
     {
         saveAction.action.performed += HandleSave;
@@ -27,11 +29,11 @@ public class SaveLoadInputController : MonoBehaviour
 
     private void HandleSave(InputAction.CallbackContext obj)
     {
-        Debug.Log($"Save requested");
+        saveLoadManager.Save();
     }
 
     private void HandleLoad(InputAction.CallbackContext obj)
     {
-        Debug.Log($"Load requested");
+        saveLoadManager.Load();
     }
 }

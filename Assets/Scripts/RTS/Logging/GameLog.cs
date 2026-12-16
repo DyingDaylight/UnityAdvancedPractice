@@ -16,11 +16,13 @@ namespace RTS.Logging
         private void OnEnable()
         {
             CombatEvents.OnDamageDealt += LogCombatEvent;
+            GameLogEvents.OnMessageLogged += AddMessage;
         }
 
         private void OnDisable()
         {
             CombatEvents.OnDamageDealt -= LogCombatEvent;
+            GameLogEvents.OnMessageLogged -= AddMessage;
         }
 
         private void Start()
