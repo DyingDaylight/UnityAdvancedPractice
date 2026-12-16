@@ -114,7 +114,7 @@ namespace RTS.Systems
 
         private bool SelectUnit(Unit unit)
         {
-            if (unit == null || !CanSelect(unit))
+            if (!CanSelect(unit))
                 return false;
         
             if (!unitRegistry.IsRegistered(unit))
@@ -155,6 +155,7 @@ namespace RTS.Systems
         {
             return unit != null
                    && unit.Team == Team.Player
+                   && unit.Control == UnitControl.Player
                    && unitRegistry.IsRegistered(unit) 
                    && unit.Health.IsAlive;
         }

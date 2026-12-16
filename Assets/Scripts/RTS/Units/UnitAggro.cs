@@ -2,7 +2,7 @@
 
 namespace RTS.Units
 {
-    public class EnemyAggro : MonoBehaviour
+    public class UnitAggro : MonoBehaviour
     {
         [Header("References")]
         [SerializeField] private Unit unit;
@@ -14,6 +14,11 @@ namespace RTS.Units
         
         private float nextDetectionTime;
 
+        private void Awake()
+        {
+            enabled = unit.Control == UnitControl.AI;
+        }
+        
         private void Update()
         {
             if (!IsIdle())
