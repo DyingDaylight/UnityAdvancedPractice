@@ -24,6 +24,12 @@ namespace RTS.Units
             health.Initialize(config.MaxHealth);
             movement.Initialize(config.MovementSpeed);
         }
+
+        public void Initialize(Team team, UnitControl control)
+        {
+            this.team = team;
+            this.control = control;
+        }
         
         public void SetSelected(bool selected)
         {

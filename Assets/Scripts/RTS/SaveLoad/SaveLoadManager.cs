@@ -2,19 +2,28 @@
 using System.Collections.Generic;
 using System.IO;
 using RTS.Systems;
+using RTS.Units;
 using UnityEngine;
 
 public class SaveLoadManager : MonoBehaviour
 {
-    [SerializeField] private UnitRegistry unitRegistry;
-    
     private const string SaveFileName = "save.json";
+    
+    [SerializeField] private UnitRegistry unitRegistry;
+    [SerializeField] private UnitCatalog unitCatalog;
+    [SerializeField] private SelectionManager selectionManager;
+    [SerializeField] private MatchManager matchManager;
+    [SerializeField] private Transform playerTeamRoot;
+    [SerializeField] private Transform enemyTeamRoot;
+    
     private SaveFileStorage storage;
+    private SaveDataValidator validator;
 
     private void Awake()
     {
         string filePath = Path.Combine(Application.persistentDataPath, SaveFileName);
         
+        validator = new SaveDataValidator(unitCatalog);
         storage = new SaveFileStorage(new JsonSaveSerializer(), filePath);
         
         Debug.Log(filePath);
@@ -44,8 +53,42 @@ public class SaveLoadManager : MonoBehaviour
 
     public void Load()
     {
-        Debug.Log("Load requested");
-        GameLogEvents.RaiseMessageLogged("Game loaded.");
+        if (!storage.Exists())
+        {
+            GameLogEvents.RaiseMessageLogged("No game loaded.");
+            return;
+        }
+
+        try
+        {
+            GameSaveData saveData = storage.Load();
+            validator.Validate(saveData);
+
+            RestoreScene(saveData);
+            
+            GameLogEvents.RaiseMessageLogged("Game loaded.");
+        }
+        catch (Exception exception)
+        {
+            Debug.LogException(exception);
+            GameLogEvents.RaiseMessageLogged("Failed to load game.");
+        }
+    }
+
+    private void RestoreScene(GameSaveData saveData)
+    {
+        matchManager.SuspendUpdates();
+        
+        try
+        {
+            ClearUnits();
+            RestoreUnits(saveData.units);
+            RestoreDestructibles(saveData.destructibles);
+        }
+        finally
+        {
+            matchManager.ResumeAndReevaluate();
+        }
     }
 
     private List<UnitSaveData> CollectUnitData()
@@ -75,7 +118,7 @@ public class SaveLoadManager : MonoBehaviour
         HashSet<string> ids = new HashSet<string>();
 
         var objects = FindObjectsByType<SaveableDestructible>(
-            FindObjectsInactive.Include, FindObjectsSortMode.None);
+            FindObjectsInactive.Include);
 
         foreach (var obj in objects)
         {
@@ -89,5 +132,62 @@ public class SaveLoadManager : MonoBehaviour
         }
         
         return destructables;
+    }
+    
+    private void ClearUnits()
+    {
+        selectionManager.ClearSelection();
+        
+        var units = FindObjectsByType<Unit>(FindObjectsInactive.Include);
+
+        foreach (var unit in units)
+        {
+            unitRegistry.Unregister(unit);
+            unit.gameObject.SetActive(false);
+            Destroy(unit.gameObject);
+        }
+    }
+
+    private void RestoreUnits(List<UnitSaveData> units)
+    {
+        foreach (var data in units)
+        {
+            Unit prefab = unitCatalog.GetPrefab(data.unitTypeId);
+            Transform parent = data.team == Team.Player ? playerTeamRoot : enemyTeamRoot;
+            
+            Unit unit = Instantiate(prefab, data.position, data.rotation, parent);
+            
+            unit.Initialize(data.team, data.control);
+            unit.Health.RestoreHealth(data.currentHealth);
+            
+            unitRegistry.Register(unit);
+        }
+    }
+
+    private void RestoreDestructibles(List<DestructibleSaveData> destructiblesData)
+    {
+        Dictionary<string, DestructibleSaveData> savedStates = new();
+
+        foreach (var data in destructiblesData)
+            savedStates.Add(data.id, data);
+        
+        var destructables = FindObjectsByType<SaveableDestructible>(FindObjectsInactive.Include);
+
+        foreach (var destructable in destructables)
+        {
+            if (savedStates.TryGetValue(destructable.Id, out var state))
+            {
+                destructable.RestoreState(state.currentHealth, state.isDestroyed);
+                
+                savedStates.Remove(destructable.Id);
+            }
+            else
+            {
+                destructable.ResetState();
+            }
+        }
+        
+        foreach (var id in savedStates.Keys)
+            Debug.LogWarning($"Destructible not found in scene: {id}");
     }
 }

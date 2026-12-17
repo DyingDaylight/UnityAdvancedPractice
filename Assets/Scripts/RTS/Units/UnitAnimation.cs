@@ -1,5 +1,7 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 using UnityEngine.AI;
+using Random = UnityEngine.Random;
 
 namespace RTS.Units
 {
@@ -21,11 +23,15 @@ namespace RTS.Units
         private static readonly int AttackSpeedId = Animator.StringToHash("AttackSpeed");
 
         private float attackClipLength;
-        
+
+        private void Awake()
+        {
+            CacheAttackClipLength();
+        }
+
         private void Start()
         {
             animator.SetFloat(AnimationOffsetId, Random.value);
-            CacheAttackClipLength();
         }
         
         private void Update()
@@ -43,7 +49,7 @@ namespace RTS.Units
         public void PlayAttack(float attackRate)
         {
             float attackSpeed = attackClipLength * attackRate;
-
+            
             animator.SetFloat(AttackSpeedId, attackSpeed);
             animator.SetTrigger(AttackHash);
         }

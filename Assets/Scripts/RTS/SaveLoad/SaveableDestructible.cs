@@ -19,4 +19,15 @@ public class SaveableDestructible : MonoBehaviour
             isDestroyed = !health.IsAlive
         };
     }
+
+    public void ResetState()
+    {
+        RestoreState(health.MaxHealth, false);
+    }
+    
+    public void RestoreState(int currentHealth, bool isDestroyed)
+    {
+        health.RestoreHealth(currentHealth);
+        gameObject.SetActive(!isDestroyed);
+    }
 }

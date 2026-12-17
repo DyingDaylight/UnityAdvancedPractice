@@ -12,6 +12,7 @@ public class MatchManager : MonoBehaviour
     private int enemyCount = 0;
     private MatchState state = MatchState.InProgress;
     private bool isInitialized = false;
+    private bool isUpdateSuspended = false;
     
     public int PlayerCount => playerCount;
     public int EnemyCount => enemyCount;
@@ -40,9 +41,24 @@ public class MatchManager : MonoBehaviour
         HandleUnitChange(null);
     }
     
+    public void SuspendUpdates()
+    {
+        isUpdateSuspended = true;
+    }
+
+    public void ResumeAndReevaluate()
+    {
+        isUpdateSuspended = false;
+
+        state = MatchState.InProgress;
+        OnMatchStateChanged?.Invoke(state);
+
+        HandleUnitChange(null);
+    }
+    
     private void HandleUnitChange(Unit _)
     {
-        if (!isInitialized)
+        if (!isInitialized || isUpdateSuspended)
             return;
         
         int newPlayerCount = unitRegistry.Units.Count(u => u.Team == Team.Player);

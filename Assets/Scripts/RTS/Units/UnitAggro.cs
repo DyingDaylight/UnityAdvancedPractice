@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 namespace RTS.Units
 {
@@ -13,12 +14,13 @@ namespace RTS.Units
         [SerializeField, Min(0.01f)] private float detectionInterval = 0.25f;
         
         private float nextDetectionTime;
+        
 
-        private void Awake()
+        private void Start()
         {
             enabled = unit.Control == UnitControl.AI;
         }
-        
+
         private void Update()
         {
             if (!IsIdle())

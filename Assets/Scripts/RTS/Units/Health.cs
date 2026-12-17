@@ -57,4 +57,10 @@ public class Health : MonoBehaviour, IDamageable
 
         return actualDamage;
     }
+    
+    public void RestoreHealth(int value)
+    {
+        currentHealth = Mathf.Clamp(value, 0, maxHealth);
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+    }
 }

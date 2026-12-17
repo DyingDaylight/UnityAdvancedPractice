@@ -1160,6 +1160,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SaveLoadManager
   unitRegistry: {fileID: 1459164734}
+  unitCatalog: {fileID: 11400000, guid: af5cded1677e96e42a33fc82b530ac6a, type: 2}
+  selectionManager: {fileID: 1728228163}
+  matchManager: {fileID: 49489343}
+  playerTeamRoot: {fileID: 1033808749}
+  enemyTeamRoot: {fileID: 857921688}
 --- !u!1 &507044980
 GameObject:
   m_ObjectHideFlags: 0
