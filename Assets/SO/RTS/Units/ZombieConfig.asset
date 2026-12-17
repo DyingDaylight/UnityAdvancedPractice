@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 444ace158a7df60409256ed0b32f83fb, type: 3}
   m_Name: ZombieConfig
   m_EditorClassIdentifier: Assembly-CSharp::UnitConfig
+  typeId: zombie
   maxHealth: 120
   movementSpeed: 3
   attackDamage: 15

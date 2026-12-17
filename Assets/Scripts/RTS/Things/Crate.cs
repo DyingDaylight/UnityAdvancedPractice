@@ -21,7 +21,7 @@ public class Crate : MonoBehaviour
 
     private void HandleBreak()
     {
-        Destroy(gameObject);
+        gameObject.SetActive(false);
     }
 
     private void HandleDamage(int damage)

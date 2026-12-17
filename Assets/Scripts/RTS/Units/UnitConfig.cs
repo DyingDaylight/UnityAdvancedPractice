@@ -3,6 +3,9 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "UnitConfig", menuName = "SO/RTS/Unit Config")]
 public class UnitConfig : ScriptableObject
 {
+    [SerializeField]
+    private string typeId = "";
+    
     [Header("Health")]
     [SerializeField, Min(1)]
     private int maxHealth = 100;
@@ -24,6 +27,7 @@ public class UnitConfig : ScriptableObject
     [SerializeField, Min(0.01f)]
     private float maxAttackRate = 1.1f;
     
+    public string TypeId => typeId;
     public int MaxHealth => maxHealth;
     public float MovementSpeed => movementSpeed;
     public int AttackDamage => attackDamage;

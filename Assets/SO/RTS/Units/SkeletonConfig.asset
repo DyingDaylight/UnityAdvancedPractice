@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 444ace158a7df60409256ed0b32f83fb, type: 3}
   m_Name: SkeletonConfig
   m_EditorClassIdentifier: Assembly-CSharp::UnitConfig
+  typeId: skeleton
   maxHealth: 100
   movementSpeed: 3.5
   attackDamage: 10
