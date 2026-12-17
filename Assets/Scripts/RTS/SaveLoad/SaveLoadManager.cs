@@ -7,7 +7,7 @@ using UnityEngine;
 
 public class SaveLoadManager : MonoBehaviour
 {
-    private const string SaveFileName = "save.json";
+    private const string SaveFileName = "save";
     
     [SerializeField] private UnitRegistry unitRegistry;
     [SerializeField] private UnitCatalog unitCatalog;
@@ -21,10 +21,13 @@ public class SaveLoadManager : MonoBehaviour
 
     private void Awake()
     {
-        string filePath = Path.Combine(Application.persistentDataPath, SaveFileName);
+        //ISaveSerializer serializer = new JsonSaveSerializer();
+        ISaveSerializer serializer = new BinarySaveSerializer();
+        
+        string filePath = Path.Combine(Application.persistentDataPath, SaveFileName + serializer.FileExtension);
         
         validator = new SaveDataValidator(unitCatalog);
-        storage = new SaveFileStorage(new JsonSaveSerializer(), filePath);
+        storage = new SaveFileStorage(serializer, filePath);
         
         Debug.Log(filePath);
     }
